@@ -1,6 +1,7 @@
 package com.example.dogs;
 
-import com.example.dogs.supplier.SupplierDto;
+import com.example.dogs.supplier.dto.SupplierRequest;
+import com.example.dogs.supplier.dto.SupplierResponse;
 import io.micronaut.http.HttpRequest;
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.HttpStatus;
@@ -35,8 +36,10 @@ class SupplierApiTest {
 
     @Test
     void createReturns201WithLocation() {
-        HttpResponse<SupplierDto> response = client.exchange(
-                HttpRequest.POST(SUPPLIERS, new SupplierDto(null, "Sup " + token())), SupplierDto.class);
+        HttpResponse<SupplierResponse> response = client.exchange(
+                HttpRequest.POST(SUPPLIERS,
+                        new SupplierRequest("Sup " + token())),
+                SupplierResponse.class);
 
         assertEquals(HttpStatus.CREATED, response.getStatus());
         assertEquals(SUPPLIERS + "/" + response.body().id(), response.getHeaders().get("Location"));
@@ -45,7 +48,8 @@ class SupplierApiTest {
     @Test
     void blankNameReturns400() {
         assertEquals(HttpStatus.BAD_REQUEST,
-                statusOf(HttpRequest.POST(SUPPLIERS, new SupplierDto(null, ""))));
+                statusOf(HttpRequest.POST(SUPPLIERS,
+                        new SupplierRequest(""))));
     }
 
     @Test
@@ -56,20 +60,25 @@ class SupplierApiTest {
 
     @Test
     void updateChangesName() {
-        SupplierDto created = client.retrieve(
-                HttpRequest.POST(SUPPLIERS, new SupplierDto(null, "Old " + token())), SupplierDto.class);
+        SupplierResponse created = client.retrieve(
+                HttpRequest.POST(SUPPLIERS,
+                        new SupplierRequest("Old " + token())),
+                SupplierResponse.class);
 
-        SupplierDto updated = client.retrieve(
-                HttpRequest.PUT(SUPPLIERS + "/" + created.id(), new SupplierDto(null, "New")),
-                SupplierDto.class);
+        SupplierResponse updated = client.retrieve(
+                HttpRequest.PUT(SUPPLIERS + "/" + created.id(),
+                        new SupplierRequest("New")),
+                SupplierResponse.class);
 
         assertEquals("New", updated.name());
     }
 
     @Test
     void softDeleteHidesSupplier() {
-        SupplierDto created = client.retrieve(
-                HttpRequest.POST(SUPPLIERS, new SupplierDto(null, "Temp " + token())), SupplierDto.class);
+        SupplierResponse created = client.retrieve(
+                HttpRequest.POST(SUPPLIERS,
+                        new SupplierRequest("Temp " + token())),
+                SupplierResponse.class);
         String path = SUPPLIERS + "/" + created.id();
 
         assertEquals(HttpStatus.NO_CONTENT, client.exchange(HttpRequest.DELETE(path)).getStatus());

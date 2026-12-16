@@ -1,11 +1,10 @@
 package com.example.dogs;
 
-import com.example.dogs.dog.Dog;
-import com.example.dogs.dog.DogRequest;
-import com.example.dogs.dog.DogResponse;
-import com.example.dogs.supplier.SupplierDto;
+import com.example.dogs.dog.dto.DogRequest;
+import com.example.dogs.dog.dto.DogResponse;
+import com.example.dogs.supplier.dto.SupplierRequest;
+import com.example.dogs.supplier.dto.SupplierResponse;
 import io.micronaut.http.client.BlockingHttpClient;
-import io.micronaut.runtime.EmbeddedApplication;
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
 import io.micronaut.http.HttpRequest;
 import io.micronaut.http.HttpResponse;
@@ -299,8 +298,9 @@ class DogsApiTest {
 
 
     private UUID createSupplier(String name) {
-        return client.retrieve(HttpRequest.POST(SUPPLIERS, new SupplierDto(null, name)),
-                SupplierDto.class).id();
+        return client.retrieve(
+                HttpRequest.POST(SUPPLIERS, new SupplierRequest(name)),
+                SupplierResponse.class).id();
     }
 
     private DogResponse createDog(DogRequest request) {

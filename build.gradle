@@ -98,10 +98,6 @@ tasks.withType(AbstractTestTask).configureEach {
     failOnNoDiscoveredTests = false
 }
 
-tasks.withType(JavaCompile).configureEach {
-    options.compilerArgs.add("-Amapstruct.defaultComponentModel=jsr330")
-}
-
 
 
 

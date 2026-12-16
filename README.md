@@ -8,6 +8,48 @@
 - `badge_id` has a table-wide uniqueness constraint, so it remains unique even for soft-deleted dogs. This prevents a deleted dog's badge from being reused and preserves the audit trail.
 - `NOT NULL`/required-column choices are assumptions, since the task does not specify whether every field is required. In this implementation, core fields such as `name`, `breed`, `supplier_id`, `badge_id`, `gender`, `birth_date`, `date_acquired`, and `status_id` are required.
 
+## Running the API
+
+```bash
+./gradlew test
+./gradlew run
+```
+
+The application uses H2 and Flyway migrations. Test data and migration-defined reference values are available at startup.
+
+## REST endpoints
+
+All endpoints use `application/json` and are under `/api/dogs`.
+
+| Resource | Base path |
+|---|---|
+| Dogs | `/api/dogs/dogs` |
+| Suppliers | `/api/dogs/suppliers` |
+| Dog statuses | `/api/dogs/statuses` |
+| Leaving reasons | `/api/dogs/leaving-reasons` |
+| Kennelling characteristics | `/api/dogs/kennelling-characteristics` |
+
+Each resource supports `POST /`, `GET /`, `GET /{id}`, `PUT /{id}`, and `DELETE /{id}`. List endpoints use Micronaut pagination parameters such as `page=0&size=20`.
+
+Dog filtering:
+
+```text
+GET /api/dogs/dogs?filter=rex
+GET /api/dogs/dogs?filter=german&page=0&size=20
+```
+
+The optional `filter` searches dog name, breed, and supplier name.
+
+## API behavior
+
+- Successful creates return `201 Created` and a `Location` header.
+- Deleted resources remain in the database and are excluded from normal list and get operations.
+- Deletes use soft deletion, setting `deleted_at`.
+- A deleted dog's badge cannot be reused.
+- Dog status, leaving reason, and kennelling characteristic names are validated as unique.
+- A dog in `Left` status requires `leavingDate` and `leavingReasonId`; those fields are not allowed for other statuses.
+- No authorization is required by the task. Authorization could be added with Micronaut Security and applied globally or per controller.
+
 - [User Guide](https://docs.micronaut.io/4.10.26/guide/index.html)
 - [API Reference](https://docs.micronaut.io/4.10.26/api/index.html)
 - [Configuration Reference](https://docs.micronaut.io/4.10.26/guide/configurationreference.html)
