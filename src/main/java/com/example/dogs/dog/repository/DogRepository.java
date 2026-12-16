@@ -23,18 +23,18 @@ public interface DogRepository extends PageableRepository<Dog, UUID> {
     Optional<Dog> findByBadgeId(String badgeId);
 
     @Query(value = """
-           SELECT * FROM dog
-           WHERE deleted_At IS NULL
-            AND (LOWER(name) LIKE :pattern
-                OR LOWER(breed) LIKE :pattern
-                OR supplier_id IN (SELECT id from supplier WHERE LOWER(name) LIKE :pattern))
+           SELECT dog_.* FROM dog dog_
+           WHERE dog_.deleted_at IS NULL
+            AND (LOWER(dog_.name) LIKE :pattern
+                OR LOWER(dog_.breed) LIKE :pattern
+                OR dog_.supplier_id IN (SELECT id from supplier WHERE LOWER(name) LIKE :pattern))
            """,
            countQuery = """
-           SELECT COUNT(*) FROM dog
-           WHERE deleted_at IS NULL
-             AND (LOWER(name) LIKE :pattern
-                 OR LOWER(breed) LIKE :pattern
-                 OR supplier_id IN (SELECT id from supplier WHERE LOWER(name) LIKE :pattern))    
+           SELECT COUNT(*) FROM dog dog_
+           WHERE dog_.deleted_at IS NULL
+             AND (LOWER(dog_.name) LIKE :pattern
+                 OR LOWER(dog_.breed) LIKE :pattern
+                 OR dog_.supplier_id IN (SELECT id from supplier WHERE LOWER(name) LIKE :pattern))
            """)
-   Page<Dog> search(String pattern, Pageable pageable);
+    Page<Dog> search(String pattern, Pageable pageable);
 }

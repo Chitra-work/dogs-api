@@ -19,8 +19,9 @@ import com.example.dogs.supplier.repository.SupplierRepository;
 import io.micronaut.core.annotation.Nullable;
 import io.micronaut.data.model.Page;
 import io.micronaut.data.model.Pageable;
+import io.micronaut.data.model.Sort;
 import jakarta.inject.Singleton;
-import jakarta.transaction.Transactional;
+import io.micronaut.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -62,20 +63,23 @@ public class DogService {
         return toResponse(saved);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public DogResponse get(UUID id) {
         return toResponse(findActive(id));
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Page<DogResponse> list(@Nullable String filter, Pageable pageable) {
+        Pageable stablePageable = pageable.getSort().isSorted() ? pageable
+                : Pageable.from(pageable.getNumber(), pageable.getSize(),
+                        Sort.of(Sort.Order.asc("name"), Sort.Order.asc("id")));
         Page<Dog> page;
 
         if (filter == null || filter.isBlank()) {
-            page = dogs.findByDeletedAtIsNull(pageable);
+            page = dogs.findByDeletedAtIsNull(stablePageable);
         } else {
             String pattern = "%" + filter.trim().toLowerCase() + "%";
-            page = dogs.search(pattern, pageable);
+            page = dogs.search(pattern, stablePageable);
         }
         return page.map(this::toResponse);
     }

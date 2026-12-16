@@ -1,5 +1,6 @@
 package com.example.dogs;
 
+import com.example.dogs.common.ApiError;
 import com.example.dogs.reference.dto.DogStatusDto;
 import io.micronaut.http.HttpRequest;
 import io.micronaut.http.HttpResponse;
@@ -19,6 +20,8 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @MicronautTest
 class DogStatusApiTest {
@@ -51,6 +54,19 @@ class DogStatusApiTest {
     void blankNameReturns400() {
         assertEquals(HttpStatus.BAD_REQUEST,
                 statusOf(HttpRequest.POST(STATUSES, new DogStatusDto(null, ""))));
+    }
+
+    @Test
+    void validationErrorsUseApiErrorFormat() {
+        HttpClientResponseException exception = assertThrows(
+                HttpClientResponseException.class,
+                () -> client.exchange(
+                        HttpRequest.POST(STATUSES, new DogStatusDto(null, ""))));
+        ApiError error = exception.getResponse().getBody(ApiError.class).orElseThrow();
+
+        assertEquals(400, error.status());
+        assertEquals("Bad Request", error.error());
+        assertTrue(error.message().contains("name"));
     }
 
     @Test

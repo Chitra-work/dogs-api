@@ -3,6 +3,7 @@ package com.example.dogs.supplier.entity;
 import io.micronaut.data.annotation.AutoPopulated;
 import io.micronaut.data.annotation.Id;
 import io.micronaut.data.annotation.MappedEntity;
+import io.micronaut.core.annotation.Nullable;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -16,6 +17,7 @@ public class Supplier {
 
     private String name;
 
+    @Nullable
     private Instant deletedAt;
 
     public Instant getDeletedAt() {

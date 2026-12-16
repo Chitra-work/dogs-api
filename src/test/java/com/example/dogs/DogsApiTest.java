@@ -256,6 +256,32 @@ class DogsApiTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void nativeDogSearchUsesStableDefaultOrdering() {
+        UUID supplierId = createSupplier("Sup " + token());
+        String breedToken = token();
+        List<String> expectedNames = List.of(
+                "Sort A " + token(),
+                "Sort M " + token(),
+                "Sort Z " + token());
+        for (String name : expectedNames) {
+            createDog(dog(supplierId).name(name).breed("Breed " + breedToken).build());
+        }
+
+        Map<String, Object> page = client.retrieve(
+                HttpRequest.GET(DOGS + "?filter=" + breedToken + "&page=0&size=10"),
+                Map.class);
+        List<Map<String, Object>> content =
+                (List<Map<String, Object>>) page.get("content");
+        List<String> actualNames = content.stream()
+                .map(item -> item.get("name").toString())
+                .filter(expectedNames::contains)
+                .toList();
+
+        assertEquals(expectedNames.stream().sorted().toList(), actualNames);
+    }
+
+    @Test
     void getReturnsDogWithResolvedNames() {
         String supplierName = "Sup " + token();
         UUID supplierId = createSupplier(supplierName);

@@ -8,6 +8,7 @@ import com.example.dogs.common.DuplicateResourceException;
 import com.example.dogs.common.ResourceNotFoundException;
 import io.micronaut.data.model.Page;
 import io.micronaut.data.model.Pageable;
+import io.micronaut.data.model.Sort;
 import io.micronaut.transaction.annotation.Transactional;
 import jakarta.inject.Singleton;
 
@@ -33,12 +34,13 @@ public class DogStatusService {
         return mapper.toDto(repository.save(mapper.toEntity(dto)));
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Page<DogStatusDto> list(Pageable pageable) {
-        return repository.findByDeletedAtIsNull(pageable).map(mapper::toDto);
+        Pageable stablePageable = stablePageable(pageable);
+        return repository.findByDeletedAtIsNull(stablePageable).map(mapper::toDto);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public DogStatusDto get(UUID id) {
         return mapper.toDto(find(id));
     }
@@ -67,5 +69,11 @@ public class DogStatusService {
         return repository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Dog status not found: " + id));
+    }
+
+    private Pageable stablePageable(Pageable pageable) {
+        return pageable.getSort().isSorted() ? pageable
+                : Pageable.from(pageable.getNumber(), pageable.getSize(),
+                        Sort.of(Sort.Order.asc("name"), Sort.Order.asc("id")));
     }
 }

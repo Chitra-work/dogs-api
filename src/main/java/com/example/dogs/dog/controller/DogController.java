@@ -17,12 +17,16 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.UUID;
 
+// Authorisation (not required by the task): add micronaut-security with JWT bearer tokens,
+// annotate this controller with @Secured, and use roles such as DOG_READ for GET and
+// DOG_ADMIN for POST, PUT and DELETE. The authenticated principal could also be stored
+// as "deleted_by" when soft deleting, for the audit trail.
 @Controller("/api/dogs/dogs")
 @ExecuteOn(TaskExecutors.BLOCKING)
 @Validated
 public class DogController {
 
-    public final DogService service;
+    private final DogService service;
 
     public DogController(DogService service) {
         this.service = service;

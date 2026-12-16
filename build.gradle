@@ -49,18 +49,6 @@ java {
 
 
 
-graalvmNative.toolchainDetection = false
-graalvmNative {
-    binaries {
-        all {
-            buildArgs.add("-H:+SharedArenaSupport")
-        }
-    }
-}
-
-
-
-
 micronaut {
     runtime("netty")
     testRuntime("junit5")
@@ -86,18 +74,5 @@ tasks.named("dockerfile") {
 
     baseImage = "eclipse-temurin:21-jre"
 }
-
-
-
-
-
-
-
-// https://docs.gradle.org/current/userguide/upgrading_major_version_9.html#test_task_fails_when_no_tests_are_discovered
-tasks.withType(AbstractTestTask).configureEach {
-    failOnNoDiscoveredTests = false
-}
-
-
 
 

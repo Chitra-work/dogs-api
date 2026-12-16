@@ -7,6 +7,7 @@ import com.example.dogs.supplier.mapper.SupplierMapper;
 import com.example.dogs.supplier.repository.SupplierRepository;
 import com.example.dogs.common.ResourceNotFoundException;
 import io.micronaut.data.model.Page;
+import io.micronaut.data.model.Sort;
 import jakarta.inject.Singleton;
 import io.micronaut.transaction.annotation.Transactional;
 
@@ -31,12 +32,13 @@ public class SupplierService {
         return mapper.toResponse(repository.save(mapper.toEntity(request)));
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Page<SupplierResponse> list(Pageable pageable) {
-        return repository.findByDeletedAtIsNull(pageable).map(mapper::toResponse);
+        Pageable stablePageable = stablePageable(pageable);
+        return repository.findByDeletedAtIsNull(stablePageable).map(mapper::toResponse);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public SupplierResponse get(UUID id) {
         return mapper.toResponse(find(id));
     }
@@ -59,5 +61,11 @@ public class SupplierService {
     private Supplier find(UUID id) {
         return repository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Supplier not found: " +id));
+    }
+
+    private Pageable stablePageable(Pageable pageable) {
+        return pageable.getSort().isSorted() ? pageable
+                : Pageable.from(pageable.getNumber(), pageable.getSize(),
+                        Sort.of(Sort.Order.asc("name"), Sort.Order.asc("id")));
     }
 }
